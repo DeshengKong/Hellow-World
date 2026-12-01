@@ -734,25 +734,25 @@
       "id": "service-092",
       "host": "muse.ai",
       "expected_rule_policy_any": [
-        "Muse"
+        "META"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-093",
       "host": "museai.com",
       "expected_rule_policy_any": [
-        "Muse"
+        "META"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-094",
       "host": "ecto1.ai",
       "expected_rule_policy_any": [
-        "Muse"
+        "META"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-095",
@@ -878,17 +878,17 @@
       "id": "service-110",
       "host": "meta.ai",
       "expected_rule_policy_any": [
-        "AI"
+        "META"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-111",
       "host": "metaaivm.com",
       "expected_rule_policy_any": [
-        "AI"
+        "META"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-112",
@@ -934,41 +934,41 @@
       "id": "service-117",
       "host": "imagine.meta.com",
       "expected_rule_policy_any": [
-        "AI"
+        "META"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-118",
       "host": "www.facebook.com",
       "expected_rule_policy_any": [
-        "Facebook"
+        "META"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-119",
       "host": "graph.facebook.com",
       "expected_rule_policy_any": [
-        "Facebook"
+        "META"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-120",
       "host": "scontent.fbcdn.net",
       "expected_rule_policy_any": [
-        "Facebook"
+        "META"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-121",
       "host": "meta.com",
       "expected_rule_policy_any": [
-        "Facebook"
+        "META"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-122",
@@ -2045,6 +2045,454 @@
         "海外主力"
       ],
       "expected_policy": "DMIT-LAX-TLS"
+    },
+    {
+      "id": "v32-meta-001",
+      "host": "facebook.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-002",
+      "host": "facebook.net",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-003",
+      "host": "fbcdn.net",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-004",
+      "host": "fbsbx.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-005",
+      "host": "fb.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-006",
+      "host": "fb.me",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-007",
+      "host": "aboutfacebook.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-008",
+      "host": "instagram.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-009",
+      "host": "cdninstagram.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-010",
+      "host": "ig.me",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-011",
+      "host": "igcdn.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-012",
+      "host": "igtv.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-013",
+      "host": "instagr.am",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-014",
+      "host": "threads.net",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-015",
+      "host": "threads.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-016",
+      "host": "meta.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-017",
+      "host": "meta.ai",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-018",
+      "host": "metaaivm.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-019",
+      "host": "metaaiusercontent.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-020",
+      "host": "atmeta.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-021",
+      "host": "llama.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-022",
+      "host": "muse.ai",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-023",
+      "host": "museai.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-024",
+      "host": "ecto1.ai",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-025",
+      "host": "messenger.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-026",
+      "host": "m.me",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-027",
+      "host": "fbmessenger.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-028",
+      "host": "whatsapp.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-029",
+      "host": "whatsapp.net",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-030",
+      "host": "wa.me",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-031",
+      "host": "whatsappbrand.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-032",
+      "host": "oculus.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-033",
+      "host": "oculuscdn.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-034",
+      "host": "ocul.us",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-035",
+      "host": "oculusvr.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-036",
+      "host": "oculusforbusiness.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-037",
+      "host": "accountkit.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-038",
+      "host": "f8.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-039",
+      "host": "instagram-engineering.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-040",
+      "host": "instagram-press.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-041",
+      "host": "mapillary.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-042",
+      "host": "workplace.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-043",
+      "host": "getsupernatural.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-044",
+      "host": "conversionsapigateway.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-045",
+      "host": "accountscenter.facebook.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-046",
+      "host": "graph.facebook.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-047",
+      "host": "i.instagram.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-048",
+      "host": "graph.threads.net",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-049",
+      "host": "www.threads.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-050",
+      "host": "web.whatsapp.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-051",
+      "host": "business.facebook.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-052",
+      "host": "horizon.meta.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-053",
+      "host": "auth.meta.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-054",
+      "host": "imagine.meta.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-055",
+      "host": "cdn.metaaiusercontent.com",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
+    },
+    {
+      "id": "v32-meta-056",
+      "host": "api.muse.ai",
+      "expected_rule_policy_any": [
+        "META"
+      ],
+      "expected_policy": "HOME-Verizon-LAX"
     }
   ]
 }

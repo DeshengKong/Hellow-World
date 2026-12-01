@@ -1,4 +1,4 @@
-# We Neuro Shadowrocket v31
+# We Neuro Shadowrocket v32
 
 更新日期：2026-11-27。适用于已经在各设备导入节点的 Shadowrocket 用户；本仓库不包含节点密码或订阅凭据。
 
@@ -12,10 +12,10 @@
 
 ### 这次升级怎么操作
 
-1. iPhone 和 Mac 分别更新当前使用的配置，并确认该配置处于启用状态。若远程配置尚未添加，使用上面的完整 URL 导入。确认文件首行显示 **v31**。
+1. iPhone 和 Mac 分别更新当前使用的配置，并确认该配置处于启用状态。若远程配置尚未添加，使用上面的完整 URL 导入。确认文件首行显示 **v32**。
 2. 使用 **配置模式**。全局代理模式会改变这里的分流行为，不能用来验收这些规则。客户端须支持本配置的语法，最低 **2.2.65**；保持客户端更新。
 3. 确认本机存在精确名称 `HOME-Verizon-LAX`、`DMIT-LAX-TLS`、`DMIT-TYO-TLS`。Bybit 应只匹配 **台湾高级 IEPL 专线 1**；允许截图中的 `🇨🇳`、`🇹🇼` 前缀或无旗名称，不允许专线 2、10、11、标准或实验节点。若候选为空或有重复，先纠正本机节点名称/订阅。
-4. 在分组里核对 **Google、Claude、WebRTC、出口检测 → HOME-Verizon-LAX**。YouTube 只有 Google 一个上级分组。OpenAI、Muse、海外主力默认 LAX；GrokBot 保留原来的手动选项。更新配置可能保留设备上的旧选择，不能只看文件默认值。
+4. 在分组里核对 **Google、Claude、META、WebRTC、出口检测 → HOME-Verizon-LAX**。YouTube 只有 Google 一个上级分组。OpenAI、海外主力默认 LAX；Muse、Facebook 是 META 的兼容别名；GrokBot 保留原来的手动选项。更新配置可能保留设备上的旧选择，不能只看文件默认值。
 5. 让配置的 24 份远程域名表全部下载成功，然后重新连接 Shadowrocket，关闭旧应用连接、重新打开需要验收的应用。不要把旧连接日志当成新版结果。“测试并选择最快”应保持关闭。
 
 旧 N26、Starryblu、Wise、IBKR、嘉信、OKX 分组被移除是预期行为：这些已知业务域现在直接命中 `DIRECT`，无需再给这些组手动选节点。
@@ -35,7 +35,8 @@
 | Safepal | 海外主力 | 保持原策略 |
 | Google / YouTube / Gemini / Antigravity / Colab / Cloud | 家宽首选，手动 LAX 备选 | 统一 Google 组；补 `.google`、`.goog`、`pkg.dev`、Tenor 等核心覆盖 |
 | Claude 体系 | 家宽首选，手动 LAX 备选 | 保留用户给出的域名，补专用身份/CDN租户和两个官方列出的遥测主机 |
-| OpenAI / Muse | LAX 首选，手动家宽备选 | `chat.com`、`sora.com` 回到 OpenAI；Muse 保持原来三个业务根域 |
+| OpenAI | LAX 首选，手动家宽备选 | `chat.com`、`sora.com` 归 OpenAI |
+| META / Facebook / Muse | 固定 HOME | 已知 Meta 域、Threads、Instagram、WhatsApp、Quest 及 Muse 统一；旧组是兼容别名 |
 | Grok / Cursor | 原 GrokBot 手动分组 | 默认 LAX；保留家宽及原美国高级专线备选 |
 | 苹果官网和在线商店指定主机 | 固定 DMIT-LAX-TLS | `apple.com`、`www.apple.com`、`*.store.apple.com`、`*.storeimages.cdn-apple.com` |
 | Apple ID、iCloud、普通苹果服务 | 苹果服务，默认 DIRECT | 原有 Apple AI/Siri/relay 例外明确保留；Apple `17/8` 兜底放在业务域之后 |
@@ -87,7 +88,7 @@ dns-direct-fallback-proxy = false
    fallback-dns-server = https://dns.google/dns-query#proxy=DMIT-LAX-TLS
    ```
 
-2. Google、Claude、WebRTC 手动选 `DMIT-LAX-TLS`；出口检测选 `海外主力`，并确认海外主力选择 `DMIT-LAX-TLS`。如 OpenAI/Muse/GrokBot 当时手动用了家宽，也一起选回 LAX。
+2. Google、Claude、WebRTC 手动选 `DMIT-LAX-TLS`；出口检测选 `海外主力`，并确认海外主力选择 `DMIT-LAX-TLS`。如 OpenAI/GrokBot 当时手动用了家宽，也一起选回 LAX。META 固定 HOME，不提供自动或手动 LAX 候选；家宽故障时暂缓 Meta 业务。
 3. 重新连接，验证新连接与解析结果。家宽恢复后更新统一配置恢复两条 HOME DNS，并核对相应分组回到家宽。
 
 配置更新会覆盖本地 DNS 应急改动。这里不设置自动跨出口切换；“指定节点丢失/不可用时客户端究竟怎样失败”仍须在真实设备上验收，不能以文本配置冒充已验证的全系统断网保护。
@@ -98,7 +99,7 @@ dns-direct-fallback-proxy = false
 |---|---|
 | `api.tech26.de` / `app.n26.com` | 连接记录命中主配置 DIRECT，不能显示 N26 地区组或海外主力 |
 | Google / Claude 请求 | 业务组指向 HOME-Verizon-LAX；包括身份/API/内容域，不只首页 |
-| `chat.com` / `sora.com` | 命中 OpenAI；`facebook.com` 命中 Facebook |
+| `chat.com` / `sora.com` | 命中 OpenAI；`facebook.com` 命中 META |
 | Bybit | 分组只有确认的专线 1；`api.bytick.com` 命中 Bybit |
 | 苹果官网 | `www.apple.com` 和指定商店主机命中 DMIT-LAX-TLS |
 | 出口检测 | 当前选择家宽时，检测网站显示预期家宽公网地址 |
@@ -144,3 +145,8 @@ python shadowrocket/tests/test_routing.py
 - [IANA `.ms` 顶级域说明](https://www.iana.org/domains/root/db/ms.html)。
 
 域名快照源自 `blackmatrix7/ios_rule_script`，保留作者及来源标识，修改内容和日期见各文件头、排除清单及 manifest。上游 GNU GPL v2 全文随附于 [rules/v31/LICENSE](rules/v31/LICENSE)。本配置仅做流量选择，不启用 MITM，也不要求安装 CA 证书。
+
+
+## V32 Meta 专项修订
+
+Meta 第一方及已维护业务域统一固定 HOME，Facebook/Muse 兼容组只引用 META。沿用 V31 不可变规则快照，增加显式核心域；已覆盖 STUN 独立策略仍在前且默认 HOME。第三方服务、无域名 IP 流量、云端执行与系统绕过不保证同出口。见 [V32 变更说明](CHANGELOG-v32.md)。

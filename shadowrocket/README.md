@@ -1,6 +1,8 @@
-# We Neuro Shadowrocket v33
+# We Neuro Shadowrocket v34
 
 更新日期为 2026-12-04。适用于已经导入节点的 Shadowrocket 用户。节点密码和订阅凭据保存在设备本地。
+
+V34 将 `stun.hitv.com` 和 `stun.miwifi.com` 交给固定 STUN 表的 `WebRTC` 组，默认使用家宽。[V34 变更说明](CHANGELOG-v34.md)
 
 ## 从哪里更新
 
@@ -12,8 +14,8 @@
 
 ### 这次升级怎么操作
 
-1. 在计划升级的设备上保留当前可用配置副本。使用上述固定地址更新并确认启用，配置首行应显示 **v33**。
-2. 使用 **配置模式**。全局代理模式会改变分流行为。v33 实测客户端为 macOS Shadowrocket 2.2.93，iPhone 验收单独记录。
+1. 在计划升级的设备上保留当前可用配置副本。使用上述固定地址更新并确认启用，配置首行应显示 **v34**。
+2. 使用 **配置模式**。全局代理模式会改变分流行为。V34 的真实出口按设备单独验收。
 3. 确认本机存在精确名称 `HOME-Verizon-LAX`、`DMIT-LAX-TLS`、`DMIT-TYO-TLS`。Bybit 应只匹配 **台湾高级 IEPL 专线 1**；允许截图中的 `🇨🇳`、`🇹🇼` 前缀或无旗名称，不允许专线 2、10、11、标准或实验节点。若候选为空或有重复，先纠正本机节点名称/订阅。
 4. 在分组里核对 **OpenAI、Google、Claude、META、WebRTC、出口检测 → HOME-Verizon-LAX**。YouTube 引用 Google，海外主力默认 LAX。Muse、Facebook 是 META 的兼容别名，GrokBot 保留原来的手动选项。配置更新可能保留设备的手动选择，验收时读取实际选中的节点。
 5. 确认配置的 23 份远程域名表加载成功，重新连接 Shadowrocket，并使用新建连接验收。“测试并选择最快”应保持关闭。
@@ -42,7 +44,7 @@
 | Apple ID、iCloud、普通苹果服务 | 苹果服务，默认 DIRECT | 原有 Apple AI/Siri/relay 例外明确保留；Apple `17/8` 兜底放在业务域之后 |
 | 微软普通服务 | 微软服务，默认 DIRECT | Copilot 例外保持 LAX；共享云租户不再整个归为微软直连 |
 | 出口检测网站 | 家宽默认 | 增加 `ippure.com`；测试结果只代表测试网站本身的路由 |
-| 已知 STUN / 指定 UDP 端口 | WebRTC，默认家宽 | 本地、金融和两条已核实的国内 STUN 例外优先直连 |
+| 已知 STUN / 指定 UDP 端口 | WebRTC，默认家宽 | 已有本地与金融规则优先，固定 STUN 表包含两个国内 STUN 主机 |
 | 其他服务、国内 / 海外兜底 | 保留原分组默认 | 流媒体等仍可手动选择原节点；普通国内 DIRECT，普通海外主力默认 LAX |
 
 `run.app`、`appspot.com`、`web.app`、`pkg.dev` 等共享命名空间按现有业务规则和普通兜底判定。保留的 Google 快照条目按固定 V31 原始顺序写入配置。完整范围和实测边界见 [V33 变更说明](CHANGELOG-v33.md)。
@@ -126,11 +128,11 @@ python shadowrocket/tests/test_routing.py
 
 回归覆盖金融域边界、主力组切换后的不变量、Google/Claude/OpenAI/Apple/流媒体等业务归属、共享根回落、Bybit 候选筛选、分组引用、DNS URL 的 `#proxy` 片段、快照哈希和两个入口一致性。静态测试与 Mac 的连接实测分别记录，iPhone 单独验收。具体数量和范围见 [V33 变更说明](CHANGELOG-v33.md)。
 
-回退前保留当前可用配置副本。V32 的只读历史地址为：
+回退前保留当前可用配置副本。V33 的只读历史地址为：
 
-<https://raw.githubusercontent.com/DeshengKong/Hellow-World/a39504d1cd81e56ff92f4b09d4e2e47e98f74d2c/shadowrocket/we-neuro-shadowrocket.conf>
+<https://raw.githubusercontent.com/DeshengKong/Hellow-World/08edc791cddb9891d5efbd179f1e15e6bd663686/shadowrocket/we-neuro-shadowrocket.conf>
 
-仓库级回退使用新增提交还原 V32 的配置、模板与元数据，固定订阅地址保持稳定。回退会一并恢复 V32 的已知行为。
+仓库级回退通过新增提交撤销 V34 发布提交，恢复 V33 的配置、模板与元数据，固定订阅地址保持稳定。
 
 ## 主要依据与许可
 

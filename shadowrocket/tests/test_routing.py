@@ -242,6 +242,18 @@ class RoutingRegression(unittest.TestCase):
         self.assertEqual(self.profile.route("stun.l.google.com", protocol="UDP", port=19302,
                                           overrides={"Google": "DMIT-LAX-TLS"})[1], "HOME-Verizon-LAX")
 
+    def test_domestic_stun_hosts_use_fixed_webrtc_list(self):
+        stun = next(rule for rule in self.profile.remotes if rule["file"] == "STUN.list")
+        for host in ("stun.hitv.com", "stun.miwifi.com"):
+            self.assertIn(host, stun["exact"])
+            for protocol, port in (("UDP", 3478), ("TCP", 443)):
+                with self.subTest(host=host, protocol=protocol, port=port):
+                    self.assertEqual(self.profile.route(host, protocol=protocol, port=port),
+                                     ("WebRTC", "HOME-Verizon-LAX", stun["line"]))
+        for host in ("www.hitv.com", "www.miwifi.com"):
+            with self.subTest(host=host):
+                self.assertEqual(self.profile.route(host)[:2], ("DIRECT", "DIRECT"))
+
     def test_dns_is_node_bound_and_has_no_system_fallback(self):
         general = self.profile.general
         for key in ("dns-server", "fallback-dns-server"):

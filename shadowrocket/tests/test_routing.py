@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static first-match regression suite for v31.
+"""Static first-match regression suite for the published profile.
 
 This is an independent, limited model of the rule forms used by this profile,
 not the Shadowrocket engine. It does not test DNS transport, TUN bypasses,
@@ -23,6 +23,12 @@ BYBIT_NODE = "🇨🇳 台湾高级 IEPL 专线 1"
 STATIC_NODES = {"HOME-Verizon-LAX", "DMIT-LAX-TLS", "DMIT-TYO-TLS", "美国高级 IEPL 专线 2"}
 REGIONAL_NODES = {"香港高级 IEPL 专线 3", "台湾高级 IEPL 专线 1", "日本高级 IEPL 专线 1",
                   "新加坡高级 IEPL 专线 2", "韩国高级 IEPL 专线 1", "美国高级 IEPL 专线 3"}
+IP_RULES = {"IP-CIDR", "IP-CIDR6"}
+GOOGLE_SHARED_SNAPSHOT_SUFFIXES = {
+    ".appspot.com", ".cloudfunctions.net", ".firebaseapp.com", ".firebaseio.com",
+    ".gateway.dev", ".gcr.io", ".run.app", ".web.app",
+}
+VOICE_TCP_NETWORKS = {ipaddress.IPv4Network("20.168.48.117/32"), ipaddress.IPv4Network("40.118.236.137/32")}
 
 
 def active(text):
@@ -67,10 +73,16 @@ class Profile:
             kind, rest = line.split(",", 1)
             rule = {"kind": kind, "line": line}
             if kind == "AND":
-                match = re.fullmatch(r"\(\(PROTOCOL,UDP\),\(DEST-PORT,(\d+)\)\),(.+)", rest)
+                match = re.fullmatch(
+                    r"\(\(PROTOCOL,(UDP|TCP)\),\(DEST-PORT,(\d+)\)(?:,\(IP-CIDR,([^,()]+),no-resolve\))?\),(.+)",
+                    rest,
+                )
                 if not match:
                     raise ValueError("Unsupported AND: " + line)
-                rule.update(port=int(match[1]), policy=match[2])
+                protocol, port, network, policy = match.groups()
+                rule.update(protocol=protocol, port=int(port), policy=policy)
+                if network:
+                    rule["network"] = ipaddress.IPv4Network(network)
             elif kind == "FINAL":
                 rule["policy"] = rest
             else:
@@ -89,8 +101,11 @@ class Profile:
                 rule["exact"] = {s for s in lines if not s.startswith(".")}
                 rule["suffix"] = {s[1:] for s in lines if s.startswith(".")}
                 self.remotes.append(rule)
-            elif kind == "IP-CIDR":
+            elif kind in IP_RULES:
                 rule["network"] = ipaddress.ip_network(rule["value"])
+                required_version = 6 if kind == "IP-CIDR6" else 4
+                if rule["network"].version != required_version:
+                    raise ValueError("IP rule has the wrong address family: " + line)
             elif kind not in {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-WILDCARD", "AND", "GEOIP", "FINAL"}:
                 raise ValueError("Unsupported rule type: " + kind)
             self.rules.append(rule)
@@ -131,10 +146,12 @@ class Profile:
                 matched = fnmatch.fnmatchcase(host, rule["value"])
             elif kind == "DOMAIN-SET":
                 matched = host in rule["exact"] or bool(suffixes & rule["suffix"])
-            elif kind == "IP-CIDR":
+            elif kind in IP_RULES:
                 matched = ip is not None and ip.version == rule["network"].version and ip in rule["network"]
             elif kind == "AND":
-                matched = protocol == "UDP" and port == rule["port"]
+                network = rule.get("network")
+                matched = (protocol == rule["protocol"] and port == rule["port"]
+                           and (network is None or ip is not None and ip in network))
             elif kind == "GEOIP":
                 matched = country == rule["value"]  # Caller-supplied fixture, no GeoIP database.
             elif kind == "FINAL":
@@ -216,7 +233,7 @@ class RoutingRegression(unittest.TestCase):
         self.assertEqual(sum(r["kind"] == "FINAL" for r in self.profile.rules), 1)
 
     def test_shared_google_selection_and_independent_webrtc(self):
-        for name in ("Google", "Claude", "WebRTC", "出口检测"):
+        for name in ("Google", "Claude", "OpenAI", "WebRTC", "出口检测"):
             self.assertEqual(self.profile.resolve(name), "HOME-Verizon-LAX")
         self.assertEqual(self.profile.groups["YouTube"]["members"], ["Google"])
         for host in ["www.youtube.com", "rr1.googlevideo.com", "gemini.google.com", "colab.research.google.com", "antigravity.google"]:
@@ -244,10 +261,11 @@ class RoutingRegression(unittest.TestCase):
 
     def test_no_credentials_or_unreviewed_broad_rule_types(self):
         self.assertEqual(self.profile.sections["Proxy"], [])
-        allowed = {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-WILDCARD", "DOMAIN-SET", "IP-CIDR", "AND", "GEOIP", "FINAL"}
+        allowed = {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-WILDCARD", "DOMAIN-SET", "AND", "GEOIP", "FINAL"} | IP_RULES
         self.assertTrue({r["kind"] for r in self.profile.rules} <= allowed)
-        ips = [r for r in self.profile.rules if r["kind"] == "IP-CIDR"]
+        ips = [r for r in self.profile.rules if r["kind"] in IP_RULES]
         self.assertEqual(len(ips), 41)  # 3 management + 18 local + 14 Telegram + 5 Google + 1 Apple.
+        self.assertEqual(sum(r["kind"] == "IP-CIDR6" for r in ips), 10)
         self.assertEqual(sum(r["policy"] == "Telegram" for r in ips), 14)
         self.assertTrue(all(r["flags"] == ["no-resolve"] for r in ips))
         self.assertEqual([r["value"] for r in self.profile.rules if r["kind"] == "DOMAIN-WILDCARD"],
@@ -255,9 +273,9 @@ class RoutingRegression(unittest.TestCase):
 
     def test_immutable_snapshots_hashes_and_compatibility_alias(self):
         self.assertEqual(len(self.profile.snapshot_shas), 1)
-        self.assertEqual(len(self.profile.remotes), 24)
+        self.assertEqual(len(self.profile.remotes), 23)
         manifest = json.loads((ROOT / "rules" / "v31" / "manifest.json").read_text())
-        self.assertEqual({r["file"] for r in self.profile.remotes}, {r["file"] for r in manifest["files"]})
+        self.assertEqual({r["file"] for r in self.profile.remotes}, {r["file"] for r in manifest["files"]} - {"Google.list"})
         for item in manifest["files"]:
             with self.subTest(file=item["file"]):
                 payload = (ROOT / "rules" / "v31" / item["file"]).read_bytes()
@@ -275,6 +293,42 @@ class RoutingRegression(unittest.TestCase):
         if release.exists():
             self.assertEqual(json.loads(release.read_text())["rules_commit"], sha)
 
+    def test_google_projection_preserves_order_and_scopes_tenants(self):
+        start = self.profile.text.index("# Google.list projected from ")
+        end = self.profile.text.index("\n\n", start)
+        source = active((ROOT / "rules" / "v31" / "Google.list").read_text())
+        self.assertEqual(set(source) & GOOGLE_SHARED_SNAPSHOT_SUFFIXES, GOOGLE_SHARED_SNAPSHOT_SUFFIXES)
+        expected = []
+        for domain in source:
+            if domain in GOOGLE_SHARED_SNAPSHOT_SUFFIXES:
+                continue
+            kind = "DOMAIN-SUFFIX" if domain.startswith(".") else "DOMAIN"
+            expected.append(f"{kind},{domain.lstrip('.')},Google")
+        self.assertEqual(active(self.profile.text[start:end]), expected)
+        self.assertEqual(self.profile.route("lh3.googleusercontent.com")[:2], ("Google", "HOME-Verizon-LAX"))
+        for suffix in sorted(GOOGLE_SHARED_SNAPSHOT_SUFFIXES | {".pkg.dev"}):
+            with self.subTest(suffix=suffix):
+                self.assertEqual(self.profile.route("synthetic-tenant" + suffix)[:2], ("海外主力", "DMIT-LAX-TLS"))
+
+    def test_exact_voice_fallback_and_financial_priority(self):
+        tcp = [r for r in self.profile.rules if r["kind"] == "AND" and r["protocol"] == "TCP"]
+        self.assertEqual(self.profile.rules[-3:-1], tcp)
+        self.assertEqual({r["network"] for r in tcp}, VOICE_TCP_NETWORKS)
+        self.assertEqual({(r["port"], r["policy"]) for r in tcp}, {(443, "OpenAI")})
+        for network in VOICE_TCP_NETWORKS:
+            target = network.network_address
+            with self.subTest(endpoint=target):
+                self.assertEqual(self.profile.route(address=target)[:2], ("OpenAI", "HOME-Verizon-LAX"))
+                self.assertEqual(self.profile.route(address=target, port=8443)[:2], ("海外主力", "DMIT-LAX-TLS"))
+                self.assertEqual(self.profile.route(address=target + 1)[:2], ("海外主力", "DMIT-LAX-TLS"))
+                self.assertEqual(self.profile.route(address=target, protocol="UDP", port=3478)[:2],
+                                 ("WebRTC", "HOME-Verizon-LAX"))
+                for domain in ("www.abchina.com.cn", "www.psbc.cn"):
+                    for protocol, port in (("TCP", 443), ("UDP", 3478)):
+                        route = self.profile.route(host=domain, address=target, protocol=protocol, port=port)
+                        self.assertEqual(route[:2], ("DIRECT", "DIRECT"))
+                        self.assertEqual(route[2], f"DOMAIN-SUFFIX,{domain.removeprefix('www.')},DIRECT")
+
     def test_retained_ip_exceptions_against_frozen_primary_evidence(self):
         directory = ROOT / "rules" / "v31" / "evidence"
         review = json.loads((directory / "ip-review.json").read_text())
@@ -286,14 +340,14 @@ class RoutingRegression(unittest.TestCase):
         def networks(obj):
             return {ipaddress.ip_network(p.get("ipv4Prefix", p.get("ipv6Prefix"))) for p in obj["prefixes"]}
         owned_nets, cloud_nets = networks(owned), networks(cloud)
-        google_rules = {r["network"] for r in self.profile.rules if r["kind"] == "IP-CIDR" and r["policy"] == "Google"}
+        google_rules = {r["network"] for r in self.profile.rules if r["kind"] in IP_RULES and r["policy"] == "Google"}
         expected = {ipaddress.ip_network(n) for n in review["google_kept_prefixes"]}
         self.assertEqual(google_rules, expected)
         self.assertTrue(expected <= owned_nets)
         for net in expected:
             self.assertFalse(any(net.version == c.version and net.overlaps(c) for c in cloud_nets))
         telegram = {ipaddress.ip_network(s) for s in active((directory / "telegram-cidr.txt").read_text())}
-        self.assertEqual(telegram, {r["network"] for r in self.profile.rules if r["kind"] == "IP-CIDR" and r["policy"] == "Telegram"})
+        self.assertEqual(telegram, {r["network"] for r in self.profile.rules if r["kind"] in IP_RULES and r["policy"] == "Telegram"})
         self.assertEqual({r["value"] for r in self.profile.rules if r["kind"] == "IP-CIDR" and r["policy"] == "苹果服务"},
                          set(review["apple_kept_prefixes"]))
 

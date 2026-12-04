@@ -174,65 +174,65 @@
       "id": "service-022",
       "host": "firebaseio.com",
       "expected_rule_policy_any": [
-        "Google"
+        "海外主力"
       ],
-      "expected_policy": "HOME-Verizon-LAX"
+      "expected_policy": "DMIT-LAX-TLS"
     },
     {
       "id": "service-023",
       "host": "project.firebaseio.com",
       "expected_rule_policy_any": [
-        "Google"
+        "海外主力"
       ],
-      "expected_policy": "HOME-Verizon-LAX"
+      "expected_policy": "DMIT-LAX-TLS"
     },
     {
       "id": "service-024",
       "host": "project.firebaseapp.com",
       "expected_rule_policy_any": [
-        "Google"
+        "海外主力"
       ],
-      "expected_policy": "HOME-Verizon-LAX"
+      "expected_policy": "DMIT-LAX-TLS"
     },
     {
       "id": "service-025",
       "host": "project.web.app",
       "expected_rule_policy_any": [
-        "Google"
+        "海外主力"
       ],
-      "expected_policy": "HOME-Verizon-LAX"
+      "expected_policy": "DMIT-LAX-TLS"
     },
     {
       "id": "service-026",
       "host": "project.appspot.com",
       "expected_rule_policy_any": [
-        "Google"
+        "海外主力"
       ],
-      "expected_policy": "HOME-Verizon-LAX"
+      "expected_policy": "DMIT-LAX-TLS"
     },
     {
       "id": "service-027",
       "host": "project.run.app",
       "expected_rule_policy_any": [
-        "Google"
+        "海外主力"
       ],
-      "expected_policy": "HOME-Verizon-LAX"
+      "expected_policy": "DMIT-LAX-TLS"
     },
     {
       "id": "service-028",
       "host": "us-docker.pkg.dev",
       "expected_rule_policy_any": [
-        "Google"
+        "海外主力"
       ],
-      "expected_policy": "HOME-Verizon-LAX"
+      "expected_policy": "DMIT-LAX-TLS"
     },
     {
       "id": "service-029",
       "host": "gcr.io",
       "expected_rule_policy_any": [
-        "Google"
+        "海外主力"
       ],
-      "expected_policy": "HOME-Verizon-LAX"
+      "expected_policy": "DMIT-LAX-TLS"
     },
     {
       "id": "service-030",
@@ -632,7 +632,7 @@
       "expected_rule_policy_any": [
         "OpenAI"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-080",
@@ -640,7 +640,7 @@
       "expected_rule_policy_any": [
         "OpenAI"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-081",
@@ -648,7 +648,7 @@
       "expected_rule_policy_any": [
         "OpenAI"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-082",
@@ -656,7 +656,7 @@
       "expected_rule_policy_any": [
         "OpenAI"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-083",
@@ -664,7 +664,7 @@
       "expected_rule_policy_any": [
         "OpenAI"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-084",
@@ -672,7 +672,7 @@
       "expected_rule_policy_any": [
         "OpenAI"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-085",
@@ -680,7 +680,7 @@
       "expected_rule_policy_any": [
         "OpenAI"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-086",
@@ -688,7 +688,7 @@
       "expected_rule_policy_any": [
         "OpenAI"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-087",
@@ -696,7 +696,7 @@
       "expected_rule_policy_any": [
         "OpenAI"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-088",
@@ -704,7 +704,7 @@
       "expected_rule_policy_any": [
         "OpenAI"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-089",
@@ -712,7 +712,7 @@
       "expected_rule_policy_any": [
         "OpenAI"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-090",
@@ -720,7 +720,7 @@
       "expected_rule_policy_any": [
         "OpenAI"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-091",
@@ -728,7 +728,7 @@
       "expected_rule_policy_any": [
         "OpenAI"
       ],
-      "expected_policy": "DMIT-LAX-TLS"
+      "expected_policy": "HOME-Verizon-LAX"
     },
     {
       "id": "service-092",

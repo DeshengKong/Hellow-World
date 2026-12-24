@@ -1,24 +1,24 @@
-# We Neuro Shadowrocket v34
+# We Neuro Shadowrocket v35
 
-更新日期为 2026-12-04。适用于已经导入节点的 Shadowrocket 用户。节点密码和订阅凭据保存在设备本地。
-
-V34 将 `stun.hitv.com` 和 `stun.miwifi.com` 交给固定 STUN 表的 `WebRTC` 组，默认使用家宽。[V34 变更说明](CHANGELOG-v34.md)
+更新于 2026-12-24。适用于已导入节点的设备，凭据保存在本机。V35 内置 350 个 STUN 主机，补充小范围 Meta TCP 443 兜底并提供手动应急配置。[V35 变更与回退](CHANGELOG-v35.md)
 
 ## 从哪里更新
 
-长期更新地址只有一个：
+日常配置长期更新地址
 
 <https://raw.githubusercontent.com/DeshengKong/Hellow-World/master/shadowrocket/we-neuro-shadowrocket.conf>
 
-旧 `we-neuro-shadowrocket-home.conf` 地址继续可用。两个入口的内容完全相同，旧入口内的 `update-url` 已指向上述长期地址，因此旧 v25 家宽配置也能迁移。今后编辑 `profile.template.conf` 并统一生成两个入口，避免重新分叉。
+旧 `we-neuro-shadowrocket-home.conf` 地址继续可用。两个入口的内容完全相同，旧入口内的 `update-url` 已指向上述长期地址，因此旧 v25 家宽配置也能迁移。编辑 `profile.template.conf` 后统一生成两个日常入口和独立的手动应急文件。
 
 ### 这次升级怎么操作
 
-1. 在计划升级的设备上保留当前可用配置副本。使用上述固定地址更新并确认启用，配置首行应显示 **v34**。
-2. 使用 **配置模式**。全局代理模式会改变分流行为。V34 的真实出口按设备单独验收。
+1. 在计划升级的设备上保留当前可用配置副本。在「配置」页点原配置文件，选「更新配置」并确认启用。没有更新入口时，添加上方 URL，配置首行应显示 **v35**。
+2. 使用 **配置模式**。全局代理模式会改变分流行为。V35 的真实出口按设备单独验收。
 3. 确认本机存在精确名称 `HOME-Verizon-LAX`、`DMIT-LAX-TLS`、`DMIT-TYO-TLS`。Bybit 应只匹配 **台湾高级 IEPL 专线 1**；允许截图中的 `🇨🇳`、`🇹🇼` 前缀或无旗名称，不允许专线 2、10、11、标准或实验节点。若候选为空或有重复，先纠正本机节点名称/订阅。
 4. 在分组里核对 **OpenAI、Google、Claude、META、WebRTC、出口检测 → HOME-Verizon-LAX**。YouTube 引用 Google，海外主力默认 LAX。Muse、Facebook 是 META 的兼容别名，GrokBot 保留原来的手动选项。配置更新可能保留设备的手动选择，验收时读取实际选中的节点。
-5. 确认配置的 23 份远程域名表加载成功，重新连接 Shadowrocket，并使用新建连接验收。“测试并选择最快”应保持关闭。
+5. 确认配置的 22 份远程域名表加载成功，重新连接 Shadowrocket，并使用新建连接验收。“测试并选择最快”应保持关闭。
+
+仅当家宽故障时才需要切换到下方的[手动应急配置](#家宽完全断线时的手动应急)。
 
 旧 N26、Starryblu、Wise、IBKR、嘉信、OKX 分组被移除是预期行为：这些已知业务域现在直接命中 `DIRECT`，无需再给这些组手动选节点。
 
@@ -44,7 +44,7 @@ V34 将 `stun.hitv.com` 和 `stun.miwifi.com` 交给固定 STUN 表的 `WebRTC` 
 | Apple ID、iCloud、普通苹果服务 | 苹果服务，默认 DIRECT | 原有 Apple AI/Siri/relay 例外明确保留；Apple `17/8` 兜底放在业务域之后 |
 | 微软普通服务 | 微软服务，默认 DIRECT | Copilot 例外保持 LAX；共享云租户不再整个归为微软直连 |
 | 出口检测网站 | 家宽默认 | 增加 `ippure.com`；测试结果只代表测试网站本身的路由 |
-| 已知 STUN / 指定 UDP 端口 | WebRTC，默认家宽 | 已有本地与金融规则优先，固定 STUN 表包含两个国内 STUN 主机 |
+| 已知 STUN / 指定 UDP 端口 | WebRTC，默认家宽 | 已有本地与金融规则优先，350 个 STUN 主机已写入本地 |
 | 其他服务、国内 / 海外兜底 | 保留原分组默认 | 流媒体等仍可手动选择原节点；普通国内 DIRECT，普通海外主力默认 LAX |
 
 `run.app`、`appspot.com`、`web.app`、`pkg.dev` 等共享命名空间按现有业务规则和普通兜底判定。保留的 Google 快照条目按固定 V31 原始顺序写入配置。完整范围和实测边界见 [V33 变更说明](CHANGELOG-v33.md)。
@@ -81,19 +81,9 @@ dns-direct-fallback-proxy = false
 
 ### 家宽完全断线时的手动应急
 
-仅把 Google/Claude 切到 LAX **不能**处理家宽 DNS 同时断线的场景。完整操作是：
-
-1. 将当前配置的这两项一起改为：
-
-   ```ini
-   dns-server = https://cloudflare-dns.com/dns-query#proxy=DMIT-LAX-TLS
-   fallback-dns-server = https://dns.google/dns-query#proxy=DMIT-LAX-TLS
-   ```
-
-2. OpenAI、Google、Claude、WebRTC 可手动选 `DMIT-LAX-TLS`。出口检测可选 `海外主力`，并确认海外主力选择 `DMIT-LAX-TLS`。如 GrokBot 当时手动用了家宽，可一起选回 LAX。META 固定 HOME，家宽故障时暂缓 Meta 业务。
-3. 重新连接，验证新连接与解析结果。家宽恢复后更新统一配置恢复两条 HOME DNS，并核对相应分组回到家宽。
-
-配置更新会覆盖本地 DNS 应急改动。这里不设置自动跨出口切换；“指定节点丢失/不可用时客户端究竟怎样失败”仍须在真实设备上验收，不能以文本配置冒充已验证的全系统断网保护。
+1. 预先将[应急配置](https://raw.githubusercontent.com/DeshengKong/Hellow-World/master/shadowrocket/we-neuro-shadowrocket-lax-emergency.conf)单独添加，平时保持日常版启用。两份文件各自更新。
+2. 需要时选用应急配置，确认 OpenAI、Google、Claude、WebRTC、海外主力及两条加密 DNS 都指向 DMIT-LAX-TLS，出口检测选海外主力。曾将 GrokBot 选到家宽时也要手动切回。META 固定 HOME，暂缓使用。切换后重连并核对新解析和连接。
+3. 恢复后选回日常配置，重新核对分组。两套配置都没有自动跨出口切换功能。
 
 ## 实机验收：看新连接，而不是只看 IP 检测页
 
@@ -124,15 +114,11 @@ python shadowrocket/tests/test_routing.py
 
 没有本地缓存时，构建器只下载 `sources.lock.json` 指定的完整 commit URL，并校验 SHA-256；内容不一致直接报错，不悄悄接受变化。排除清单见 `domain-exclusions.json`，逐项记录范围、理由及证据强度。不要只改生成后的 `.list` 而不修改输入/排除清单。
 
-升级规则的发布顺序：审阅并更新 source lock → 构建域名快照 → 静态回归 → 创建不可变数据提交 → 将 `release.json` 的 `rules_commit` 指向该提交 → 统一生成两个入口并再次验证 → 原子快进主分支。不要让配置引用可变 `master` 的业务清单。Google/Apple/Telegram 的本地 IP 例外需单独核验；本次快照证据放在 `rules/v31/evidence/`。
+升级规则的发布顺序：审阅并更新 source lock → 构建域名快照 → 静态回归 → 创建不可变数据提交 → 将 `release.json` 的 `rules_commit` 指向该提交 → 统一生成日常和应急文件并再次验证 → 原子快进主分支。不要让配置引用可变 `master` 的业务清单。Google/Apple/Telegram 的本地 IP 例外需单独核验；本次快照证据放在 `rules/v31/evidence/`。
 
-回归覆盖金融域边界、主力组切换后的不变量、Google/Claude/OpenAI/Apple/流媒体等业务归属、共享根回落、Bybit 候选筛选、分组引用、DNS URL 的 `#proxy` 片段、快照哈希和两个入口一致性。静态测试与 Mac 的连接实测分别记录，iPhone 单独验收。具体数量和范围见 [V33 变更说明](CHANGELOG-v33.md)。
+回归覆盖金融域边界、主力组切换后的不变量、Google/Claude/OpenAI/Apple/流媒体等业务归属、共享根回落、Bybit 候选筛选、分组引用、DNS URL 的 `#proxy` 片段、快照哈希和两个入口一致性。静态测试与 Mac 的连接实测分别记录，iPhone 单独验收。具体数量和范围见 [V35 变更说明](CHANGELOG-v35.md)。
 
-回退前保留当前可用配置副本。V33 的只读历史地址为：
-
-<https://raw.githubusercontent.com/DeshengKong/Hellow-World/08edc791cddb9891d5efbd179f1e15e6bd663686/shadowrocket/we-neuro-shadowrocket.conf>
-
-仓库级回退通过新增提交撤销 V34 发布提交，恢复 V33 的配置、模板与元数据，固定订阅地址保持稳定。
+请保留原配置副本。[V34 历史地址和回退步骤](CHANGELOG-v35.md)包括恢复后的更新注意事项。
 
 ## 主要依据与许可
 

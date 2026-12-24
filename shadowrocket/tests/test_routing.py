@@ -18,6 +18,7 @@ from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "we-neuro-shadowrocket.conf"
+BACKUP = ROOT / "we-neuro-shadowrocket-lax-emergency.conf"
 CANONICAL = "https://raw.githubusercontent.com/DeshengKong/Hellow-World/master/shadowrocket/we-neuro-shadowrocket.conf"
 BYBIT_NODE = "🇨🇳 台湾高级 IEPL 专线 1"
 STATIC_NODES = {"HOME-Verizon-LAX", "DMIT-LAX-TLS", "DMIT-TYO-TLS", "美国高级 IEPL 专线 2"}
@@ -42,8 +43,8 @@ def labels(host):
 
 
 class Profile:
-    def __init__(self):
-        self.text = CONFIG.read_text()
+    def __init__(self, path=CONFIG):
+        self.text = path.read_text()
         self.sections = {}
         section = None
         for line in active(self.text):
@@ -165,6 +166,7 @@ class RoutingRegression(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.profile = Profile()
+        cls.backup = Profile(BACKUP)
         cls.finance = json.loads((ROOT / "tests" / "finance-cases.json").read_text())
         cls.service = json.loads((ROOT / "tests" / "service-cases.json").read_text())
 
@@ -242,17 +244,69 @@ class RoutingRegression(unittest.TestCase):
         self.assertEqual(self.profile.route("stun.l.google.com", protocol="UDP", port=19302,
                                           overrides={"Google": "DMIT-LAX-TLS"})[1], "HOME-Verizon-LAX")
 
-    def test_domestic_stun_hosts_use_fixed_webrtc_list(self):
-        stun = next(rule for rule in self.profile.remotes if rule["file"] == "STUN.list")
-        for host in ("stun.hitv.com", "stun.miwifi.com"):
-            self.assertIn(host, stun["exact"])
-            for protocol, port in (("UDP", 3478), ("TCP", 443)):
-                with self.subTest(host=host, protocol=protocol, port=port):
-                    self.assertEqual(self.profile.route(host, protocol=protocol, port=port),
-                                     ("WebRTC", "HOME-Verizon-LAX", stun["line"]))
-        for host in ("www.hitv.com", "www.miwifi.com"):
-            with self.subTest(host=host):
-                self.assertEqual(self.profile.route(host)[:2], ("DIRECT", "DIRECT"))
+    def test_embedded_stun_hosts_and_siblings(self):
+        hosts = active((ROOT / "rules/v31/STUN.list").read_text())
+        self.assertEqual(len(hosts), 350)
+        self.assertEqual(len(set(hosts)), 350)
+        ports = [("UDP", 3478), ("UDP", 5349), ("UDP", 19302), ("UDP", 5000), ("TCP", 443), ("TCP", 3478)]
+        for p, node in [(self.profile, "HOME-Verizon-LAX"), (self.backup, "DMIT-LAX-TLS")]:
+            exact = [r["value"] for r in p.rules if r["kind"] == "DOMAIN" and r["policy"] == "WebRTC"]
+            self.assertEqual(exact, hosts)
+            for host in hosts:
+                for protocol, port in ports:
+                    with self.subTest(host=host, protocol=protocol, port=port, node=node):
+                        self.assertEqual(p.route(host, protocol, port),
+                                         ("WebRTC", node, f"DOMAIN,{host},WebRTC"))
+            for host in ("www.hitv.com", "www.miwifi.com", "www.var6.cn", "x.stun.hitv.com"):
+                self.assertEqual(p.route(host)[:2], ("DIRECT", "DIRECT"))
+            self.assertEqual(p.route("stun.hitv.com", "UDP", 3478, "192.168.1.1")[0], "DIRECT")
+
+    def test_meta_bounded_tcp_fallback(self):
+        for p in (self.profile, self.backup):
+            tcp = [r for r in p.rules if r["kind"] == "AND" and r["protocol"] == "TCP"]
+            self.assertEqual(tcp, p.rules[-4:-1])
+            self.assertEqual(tcp[0]["line"], "AND,((PROTOCOL,TCP),(DEST-PORT,443),(IP-CIDR,157.240.1.0/24,no-resolve)),META")
+            for last in range(256):
+                self.assertEqual(p.route(address=f"157.240.1.{last}")[:2], ("META", "HOME-Verizon-LAX"))
+            for address in ("157.240.0.255", "157.240.2.0"):
+                self.assertEqual(p.route(address=address)[0], "海外主力")
+            addr = "157.240.1.1"
+            self.assertEqual(p.route(address=addr, port=8443)[0], "海外主力")
+            self.assertEqual(p.route(address=addr, protocol="UDP")[0], "海外主力")
+            self.assertEqual(p.route(address=addr, protocol="UDP", port=3478)[0], "WebRTC")
+            self.assertEqual(p.route(address=addr, country="CN")[0], "DIRECT")
+            for host, policy in [("api.tech26.de", "DIRECT"), ("www.psbc.cn", "DIRECT"),
+                                 ("chatgpt.com", "OpenAI"), ("www.instagram.com", "META")]:
+                self.assertEqual(p.route(host, address=addr)[0], policy)
+
+    def test_manual_emergency_is_isolated(self):
+        base, alt = self.profile, self.backup
+        self.assertEqual(base.rules, alt.rules)
+        self.assertEqual(len(base.rules), 1318)
+        self.assertEqual(len(base.groups), 35)
+        self.assertEqual(alt.sections["Proxy"], [])
+        self.assertEqual(alt.sections["Host"], base.sections["Host"])
+        expected = dict(base.general)
+        expected["update-url"] = CANONICAL.rsplit("/", 1)[0] + "/" + BACKUP.name
+        for key in ("dns-server", "fallback-dns-server"):
+            expected[key] = expected[key].replace("HOME-Verizon-LAX", "DMIT-LAX-TLS")
+        self.assertEqual(alt.general, expected)
+        changed = {"OpenAI", "Google", "Claude", "WebRTC", "出口检测"}
+        self.assertEqual(set(alt.groups), set(base.groups))
+        self.assertEqual({k for k in base.groups if base.groups[k] != alt.groups[k]}, changed)
+        for key in changed:
+            self.assertEqual(set(alt.groups[key]["members"]), set(base.groups[key]["members"]))
+            self.assertEqual(alt.resolve(key), "DMIT-LAX-TLS")
+        self.assertEqual(alt.resolve("META"), "HOME-Verizon-LAX")
+        for case in self.finance["tests"] + self.service["tests"]:
+            query = {k: case[k] for k in ("host", "protocol", "port", "address", "country") if k in case}
+            policy = base.route(**query)[0]
+            self.assertEqual(alt.route(**query)[:2], (policy, alt.resolve(policy)))
+        for network in VOICE_TCP_NETWORKS:
+            addr = network.network_address
+            for p, node in [(base, "HOME-Verizon-LAX"), (alt, "DMIT-LAX-TLS")]:
+                self.assertEqual(p.route(address=addr)[1], node)
+                self.assertEqual(p.route(address=addr, protocol="UDP", port=3478)[1], node)
 
     def test_dns_is_node_bound_and_has_no_system_fallback(self):
         general = self.profile.general
@@ -285,9 +339,9 @@ class RoutingRegression(unittest.TestCase):
 
     def test_immutable_snapshots_hashes_and_compatibility_alias(self):
         self.assertEqual(len(self.profile.snapshot_shas), 1)
-        self.assertEqual(len(self.profile.remotes), 23)
+        self.assertEqual(len(self.profile.remotes), 22)
         manifest = json.loads((ROOT / "rules" / "v31" / "manifest.json").read_text())
-        self.assertEqual({r["file"] for r in self.profile.remotes}, {r["file"] for r in manifest["files"]} - {"Google.list"})
+        self.assertEqual({r["file"] for r in self.profile.remotes}, {r["file"] for r in manifest["files"]} - {"Google.list", "STUN.list"})
         for item in manifest["files"]:
             with self.subTest(file=item["file"]):
                 payload = (ROOT / "rules" / "v31" / item["file"]).read_bytes()
@@ -300,7 +354,10 @@ class RoutingRegression(unittest.TestCase):
         self.assertEqual(CONFIG.read_bytes(), (ROOT / "we-neuro-shadowrocket-home.conf").read_bytes())
         self.assertEqual(self.profile.general["update-url"], CANONICAL)
         sha = next(iter(self.profile.snapshot_shas))
-        self.assertEqual(self.profile.text, (ROOT / "profile.template.conf").read_text().replace("@RULES_COMMIT@", sha))
+        template = (ROOT / "profile.template.conf").read_text().replace("@RULES_COMMIT@", sha)
+        names = active((ROOT / "rules/v31/STUN.list").read_text())
+        projection = "\n".join("DOMAIN," + name + ",WebRTC" for name in names)
+        self.assertEqual(self.profile.text, template.replace("@STUN_EXACT_HOSTS@", projection))
         release = ROOT / "release.json"
         if release.exists():
             self.assertEqual(json.loads(release.read_text())["rules_commit"], sha)
@@ -323,7 +380,8 @@ class RoutingRegression(unittest.TestCase):
                 self.assertEqual(self.profile.route("synthetic-tenant" + suffix)[:2], ("海外主力", "DMIT-LAX-TLS"))
 
     def test_exact_voice_fallback_and_financial_priority(self):
-        tcp = [r for r in self.profile.rules if r["kind"] == "AND" and r["protocol"] == "TCP"]
+        tcp = [r for r in self.profile.rules if r["kind"] == "AND" and r["protocol"] == "TCP"
+               and r["policy"] == "OpenAI"]
         self.assertEqual(self.profile.rules[-3:-1], tcp)
         self.assertEqual({r["network"] for r in tcp}, VOICE_TCP_NETWORKS)
         self.assertEqual({(r["port"], r["policy"]) for r in tcp}, {(443, "OpenAI")})

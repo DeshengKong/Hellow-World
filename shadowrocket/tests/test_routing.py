@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static first-match regression suite for the published profile.
+"""Static first-match regression suite for the generated profile.
 
 This is an independent, limited model of the rule forms used by this profile,
 not the Shadowrocket engine. It does not test DNS transport, TUN bypasses,
@@ -32,6 +32,32 @@ GOOGLE_SHARED_SNAPSHOT_SUFFIXES = {
 VOICE_TCP_NETWORKS = {ipaddress.IPv4Network("20.168.48.117/32"), ipaddress.IPv4Network("40.118.236.137/32")}
 
 
+# Target, suffix count and exact count. These are independent expectations for the fixed snapshot.
+EMBEDDED = {
+    "MainlandFinance": ("DIRECT", 256, 8),
+    "Facebook": ("META", 543, 0),
+    "YouTube": ("YouTube", 179, 0),
+    "ProtonMail": ("ProtonMail", 5, 0),
+    "GitHub": ("GitHub", 30, 0),
+    "Netflix": ("Netflix", 27, 3),
+    "Disney": ("Disney+", 164, 0),
+    "Max": ("Max", 41, 0),
+    "Spotify": ("Spotify", 20, 6),
+    "Telegram": ("Telegram", 22, 2),
+    "PayPal": ("PayPal", 246, 0),
+    "Twitter": ("XAI体系", 26, 0),
+    "Amazon": ("Amazon", 179, 0),
+    "TikTok": ("TikTok", 27, 4),
+    "Games": ("游戏平台", 655, 20),
+    "Apple": ("苹果服务", 1548, 9),
+    "Microsoft": ("微软服务", 608, 1),
+    "BiliBili": ("哔哩哔哩", 62, 53),
+    "ChinaApps": ("DIRECT", 387, 3),
+    "LAN": ("DIRECT", 115, 9),
+    "China": ("DIRECT", 3670, 17),
+}
+
+
 def active(text):
     # A # inside a DNS URL is data. Only whole comment lines are ignored.
     return [s.strip() for s in text.splitlines() if s.strip() and not s.lstrip().startswith(("#", ";"))]
@@ -43,7 +69,7 @@ def labels(host):
 
 
 class Profile:
-    def __init__(self, path=CONFIG):
+    def __init__(self, path=CONFIG, unavailable=()):
         self.text = path.read_text()
         self.sections = {}
         section = None
@@ -96,7 +122,9 @@ class Profile:
                     raise ValueError("Non-immutable remote URL: " + rule["value"])
                 self.snapshot_shas.add(match[1])
                 rule["file"] = match[2]
-                lines = active((ROOT / "rules" / "v31" / match[2]).read_text())
+                # A failed request with no usable cache is modeled as an empty set.
+                # Whether the native app starts in this condition requires device testing.
+                lines = [] if match[2] in unavailable else active((ROOT / "rules" / "v31" / match[2]).read_text())
                 if any("," in s or "*" in s for s in lines):
                     raise ValueError("Non-domain content in DOMAIN-SET")
                 rule["exact"] = {s for s in lines if not s.startswith(".")}
@@ -282,7 +310,7 @@ class RoutingRegression(unittest.TestCase):
     def test_manual_emergency_is_isolated(self):
         base, alt = self.profile, self.backup
         self.assertEqual(base.rules, alt.rules)
-        self.assertEqual(len(base.rules), 1318)
+        self.assertEqual(len(base.rules), 10251)
         self.assertEqual(len(base.groups), 35)
         self.assertEqual(alt.sections["Proxy"], [])
         self.assertEqual(alt.sections["Host"], base.sections["Host"])
@@ -327,7 +355,7 @@ class RoutingRegression(unittest.TestCase):
 
     def test_no_credentials_or_unreviewed_broad_rule_types(self):
         self.assertEqual(self.profile.sections["Proxy"], [])
-        allowed = {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-WILDCARD", "DOMAIN-SET", "AND", "GEOIP", "FINAL"} | IP_RULES
+        allowed = {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-WILDCARD", "AND", "GEOIP", "FINAL"} | IP_RULES
         self.assertTrue({r["kind"] for r in self.profile.rules} <= allowed)
         ips = [r for r in self.profile.rules if r["kind"] in IP_RULES]
         self.assertEqual(len(ips), 41)  # 3 management + 18 local + 14 Telegram + 5 Google + 1 Apple.
@@ -338,10 +366,14 @@ class RoutingRegression(unittest.TestCase):
                          ["*mask*.apple-dns.net", "*mask*.icloud.com", "*siri*.apple.com"])
 
     def test_immutable_snapshots_hashes_and_compatibility_alias(self):
-        self.assertEqual(len(self.profile.snapshot_shas), 1)
-        self.assertEqual(len(self.profile.remotes), 22)
+        self.assertEqual(self.profile.snapshot_shas, set())
+        self.assertEqual(self.profile.remotes, [])
         manifest = json.loads((ROOT / "rules" / "v31" / "manifest.json").read_text())
-        self.assertEqual({r["file"] for r in self.profile.remotes}, {r["file"] for r in manifest["files"]} - {"Google.list", "STUN.list"})
+        expected = {r["file"] for r in manifest["files"]} - {"Global.list", "Google.list", "STUN.list"}
+        blocks = re.findall(r"^# BEGIN v36 (\w+\.list) ", self.profile.text, re.M)
+        self.assertEqual(len(blocks), 21)
+        self.assertEqual(set(blocks), expected)
+        self.assertNotIn("Global.list", self.profile.text)
         for item in manifest["files"]:
             with self.subTest(file=item["file"]):
                 payload = (ROOT / "rules" / "v31" / item["file"]).read_bytes()
@@ -353,11 +385,20 @@ class RoutingRegression(unittest.TestCase):
         self.assertEqual(applied, {(e["source_id"], e["record"]) for e in exclusions})
         self.assertEqual(CONFIG.read_bytes(), (ROOT / "we-neuro-shadowrocket-home.conf").read_bytes())
         self.assertEqual(self.profile.general["update-url"], CANONICAL)
-        sha = next(iter(self.profile.snapshot_shas))
+        sha = "0b68b068bf90011c5b908395d02d92832ed91c0f"
         template = (ROOT / "profile.template.conf").read_text().replace("@RULES_COMMIT@", sha)
         names = active((ROOT / "rules/v31/STUN.list").read_text())
         projection = "\n".join("DOMAIN," + name + ",WebRTC" for name in names)
-        self.assertEqual(self.profile.text, template.replace("@STUN_EXACT_HOSTS@", projection))
+        template = template.replace("@STUN_EXACT_HOSTS@", projection)
+        for name, (policy, _, _) in EMBEDDED.items():
+            rows = active((ROOT / "rules/v31" / (name + ".list")).read_text())
+            lines = [f"# BEGIN v36 {name}.list ({len(rows)} records)"]
+            for row in rows:
+                kind = "DOMAIN-SUFFIX" if row.startswith(".") else "DOMAIN"
+                lines.append(f"{kind},{row.lstrip('.')},{policy}")
+            lines.append(f"# END v36 {name}.list")
+            template = template.replace(f"@EMBED_{name}@", "\n".join(lines))
+        self.assertEqual(self.profile.text, template)
         release = ROOT / "release.json"
         if release.exists():
             self.assertEqual(json.loads(release.read_text())["rules_commit"], sha)

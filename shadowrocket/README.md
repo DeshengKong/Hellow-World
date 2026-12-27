@@ -1,36 +1,30 @@
-# We Neuro Shadowrocket v35
+# We Neuro Shadowrocket v36 Slim
 
-更新于 2026-12-24。适用于已导入节点的设备，凭据保存在本机。V35 内置 350 个 STUN 主机，补充小范围 Meta TCP 443 兜底并提供手动应急配置。[V35 变更与回退](CHANGELOG-v35.md)
+2026-12-27 发布。已将 v35 的 21 张域名表按原顺序内置，移除 Global 引用。客户端运行时不下载规则表。详见 [v36 变更和验收](CHANGELOG-v36.md)。
 
-## 从哪里更新
+## iPhone 和 Mac 更新
 
-日常配置长期更新地址
+[日用配置](https://raw.githubusercontent.com/DeshengKong/Hellow-World/master/shadowrocket/we-neuro-shadowrocket.conf) 和 [旧 HOME 入口](https://raw.githubusercontent.com/DeshengKong/Hellow-World/master/shadowrocket/we-neuro-shadowrocket-home.conf) 内容相同，旧入口仍指向日用配置更新地址。[手动 LAX 应急配置](https://raw.githubusercontent.com/DeshengKong/Hellow-World/master/shadowrocket/we-neuro-shadowrocket-lax-emergency.conf) 保持独立。
 
-<https://raw.githubusercontent.com/DeshengKong/Hellow-World/master/shadowrocket/we-neuro-shadowrocket.conf>
-
-旧 `we-neuro-shadowrocket-home.conf` 地址继续可用。两个入口的内容完全相同，旧入口内的 `update-url` 已指向上述长期地址，因此旧 v25 家宽配置也能迁移。编辑 `profile.template.conf` 后统一生成两个日常入口和独立的手动应急文件。
-
-### 这次升级怎么操作
-
-1. 在计划升级的设备上保留当前可用配置副本。在「配置」页点原配置文件，选「更新配置」并确认启用。没有更新入口时，添加上方 URL，配置首行应显示 **v35**。
-2. 使用 **配置模式**。全局代理模式会改变分流行为。V35 的真实出口按设备单独验收。
+1. 保留当前配置副本和选组记录。在「配置」中选择原日用配置，执行「更新配置」，确认启用。没有更新入口时，使用上方日用配置链接重新导入。
+2. 使用 **配置模式**，iPhone 与 Mac 分开验收。节点凭据留在本机，不接入待验收家宽。
 3. 确认本机存在精确名称 `HOME-Verizon-LAX`、`DMIT-LAX-TLS`、`DMIT-TYO-TLS`。Bybit 应只匹配 **台湾高级 IEPL 专线 1**；允许截图中的 `🇨🇳`、`🇹🇼` 前缀或无旗名称，不允许专线 2、10、11、标准或实验节点。若候选为空或有重复，先纠正本机节点名称/订阅。
 4. 在分组里核对 **OpenAI、Google、Claude、META、WebRTC、出口检测 → HOME-Verizon-LAX**。YouTube 引用 Google，海外主力默认 LAX。Muse、Facebook 是 META 的兼容别名，GrokBot 保留原来的手动选项。配置更新可能保留设备的手动选择，验收时读取实际选中的节点。
-5. 确认配置的 22 份远程域名表加载成功，重新连接 Shadowrocket，并使用新建连接验收。“测试并选择最快”应保持关闭。
+5. 确认配置首行为 `# We Neuro Shadowrocket v36 - 2026-12-27 - Slim`，规则正常加载并且没有外部规则表请求。重新连接 Shadowrocket，用新连接验收。“测试并选择最快”应保持关闭。
 
 仅当家宽故障时才需要切换到下方的[手动应急配置](#家宽完全断线时的手动应急)。
 
-旧 N26、Starryblu、Wise、IBKR、嘉信、OKX 分组被移除是预期行为：这些已知业务域现在直接命中 `DIRECT`，无需再给这些组手动选节点。
+N26、Starryblu、Wise、IBKR、嘉信和 OKX 的已知业务域继续直接命中 `DIRECT`。
 
 ## 路径表
 
-下表是配置模式、资源加载成功、节点名称正确时的配置意图；设备保存的手动选择仍需核对。
+下表是配置模式、主配置加载成功、节点名称正确时的配置意图；设备保存的手动选择仍需核对。
 
 | 业务 | 新版策略 | 说明 |
 |---|---|---|
 | N26 | 已知业务域固定 DIRECT | `n26.com`、`number26.de`、新增 `tech26.de`，包括子域 |
 | Wise、IBKR、嘉信、Starryblu、OKX | 已知业务域固定 DIRECT | 补齐已核验的地区、交易和 API 域；不再经过可变业务分组 |
-| 国内支付、银行 | DIRECT | 保留国内金融白名单，补齐农行 `abchina.com.cn` 和邮储 `psbc.cn` 的优先直连 |
+| 国内支付、银行 | DIRECT | 内置国内金融清单 264 项，保留农行 `abchina.com.cn` 和邮储 `psbc.cn` 的优先直连 |
 | Coinbase | 仅 DMIT-LAX-TLS | 删除 DIRECT/PROXY 备选，避免误选 |
 | Bybit | 台湾高级 IEPL 专线 1 | 限定候选，不再接受任意台湾高级节点；补 `api.bytick.com` |
 | PayPal | LAX 首选，保留手动选项 | 保持原有使用方式 |
@@ -43,13 +37,13 @@
 | 苹果官网和在线商店指定主机 | 固定 DMIT-LAX-TLS | `apple.com`、`www.apple.com`、`*.store.apple.com`、`*.storeimages.cdn-apple.com` |
 | Apple ID、iCloud、普通苹果服务 | 苹果服务，默认 DIRECT | 原有 Apple AI/Siri/relay 例外明确保留；Apple `17/8` 兜底放在业务域之后 |
 | 微软普通服务 | 微软服务，默认 DIRECT | Copilot 例外保持 LAX；共享云租户不再整个归为微软直连 |
-| 出口检测网站 | 家宽默认 | 增加 `ippure.com`；测试结果只代表测试网站本身的路由 |
+| 出口检测网站 | 家宽默认 | 保留 `ippure.com`。精确覆盖 Cloudflare 裸域、www 和 IPPure 使用的三个取址主机，检测结果只代表对应请求 |
 | 已知 STUN / 指定 UDP 端口 | WebRTC，默认家宽 | 已有本地与金融规则优先，350 个 STUN 主机已写入本地 |
 | 其他服务、国内 / 海外兜底 | 保留原分组默认 | 流媒体等仍可手动选择原节点；普通国内 DIRECT，普通海外主力默认 LAX |
 
 `run.app`、`appspot.com`、`web.app`、`pkg.dev` 等共享命名空间按现有业务规则和普通兜底判定。保留的 Google 快照条目按固定 V31 原始顺序写入配置。完整范围和实测边界见 [V33 变更说明](CHANGELOG-v33.md)。
 
-## 这次为什么要改结构
+## 早期版本的分流调整
 
 v30 的问题不止漏了一个域名。`tech26.de` 没有 N26 专属规则，会落到 Global/海外主力；N26、Starryblu 分组又混用了 DIRECT 默认、地区正则和设备保存的选择。没有历史连接日志，不能把那次 N26 登录的确切原因断言成其中某一项。
 
@@ -61,9 +55,13 @@ v30 的问题不止漏了一个域名。`tech26.de` 没有 N26 专属规则，�
 - TikTok 的整个 `snssdk.com` 抢在抖音 DIRECT 规则之前，影响已确认的抖音登录和支付主机。
 - China 表的整个 `.ms` 顶级域。它不是“微软/中国域名”的判据。
 
-v31 将关键域写在主配置前部；保留业务的手动选择，只删除六个需要固定 DIRECT 的金融分组。其他规则由 49 个**固定 commit、固定 SHA-256** 的上游输入生成 24 份本仓库快照，每个配置引用都固定到数据提交的完整 SHA，发布后不会跟着上游悄悄变化。
+v31 将关键域写在主配置前部；保留业务的手动选择，只删除六个需要固定 DIRECT 的金融分组。其他规则由 49 个**固定 commit、固定 SHA-256** 的上游输入生成 24 份本仓库快照，当时的远程引用固定到数据提交的完整 SHA。v36 Slim 继续使用该数据版本，生成时将保留的域名清单写进配置。
 
 清理是取消错误分类，不是封锁这些平台。明确的专用租户仍保留；无法归属的共享地址回到正常兜底。共享的 `.cn` 地址仍遵循国内 DIRECT，这是有意保留的国内策略。社区域名表是覆盖线索，不等于对每一个域名的所有权作了独立认证。
+
+## 移除 Global 后的优先级
+
+旧 Global 与 FINAL 指向同一组。现在，若前面的业务规则、国内规则和其他例外均未命中，已知目标 IP 的 TCP 443 请求先检查三条指定地址规则，再走 FINAL。原先命中 Global 的主机与这些地址同时出现时，可能进入 META 或 OpenAI。规则不触发额外解析。仅有域名、未提供目标地址的请求仍按域名规则和默认组处理。
 
 ## DNS 如何工作
 
@@ -81,11 +79,11 @@ dns-direct-fallback-proxy = false
 
 ### 家宽完全断线时的手动应急
 
-1. 预先将[应急配置](https://raw.githubusercontent.com/DeshengKong/Hellow-World/master/shadowrocket/we-neuro-shadowrocket-lax-emergency.conf)单独添加，平时保持日常版启用。两份文件各自更新。
+1. 单独导入[手动 LAX 应急配置](https://raw.githubusercontent.com/DeshengKong/Hellow-World/master/shadowrocket/we-neuro-shadowrocket-lax-emergency.conf)，仅在主动选择时启用。
 2. 需要时选用应急配置，确认 OpenAI、Google、Claude、WebRTC、海外主力及两条加密 DNS 都指向 DMIT-LAX-TLS，出口检测选海外主力。曾将 GrokBot 选到家宽时也要手动切回。META 固定 HOME，暂缓使用。切换后重连并核对新解析和连接。
 3. 恢复后选回日常配置，重新核对分组。两套配置都没有自动跨出口切换功能。
 
-## 实机验收：看新连接，而不是只看 IP 检测页
+## 实机验收与新连接
 
 | 验收项目 | 应观察到什么 |
 |---|---|
@@ -104,21 +102,15 @@ dns-direct-fallback-proxy = false
 
 ## 维护和回归
 
-从仓库根目录运行：
+在独立工作副本根目录执行离线核对。需要重新生成三个入口时，去掉渲染命令中的 `--check`。
 
 ```bash
-python shadowrocket/tools/build_rules.py --source-cache /path/to/verified-input-cache
-python shadowrocket/tools/render_profile.py
-python shadowrocket/tests/test_routing.py
+python3 -B shadowrocket/tools/render_profile.py --check
+python3 -B -m unittest discover -s shadowrocket/tests -v
+python3 -B shadowrocket/tests/compare_v35.py --baseline /path/to/verified-v35/shadowrocket
 ```
 
-没有本地缓存时，构建器只下载 `sources.lock.json` 指定的完整 commit URL，并校验 SHA-256；内容不一致直接报错，不悄悄接受变化。排除清单见 `domain-exclusions.json`，逐项记录范围、理由及证据强度。不要只改生成后的 `.list` 而不修改输入/排除清单。
-
-升级规则的发布顺序：审阅并更新 source lock → 构建域名快照 → 静态回归 → 创建不可变数据提交 → 将 `release.json` 的 `rules_commit` 指向该提交 → 统一生成日常和应急文件并再次验证 → 原子快进主分支。不要让配置引用可变 `master` 的业务清单。Google/Apple/Telegram 的本地 IP 例外需单独核验；本次快照证据放在 `rules/v31/evidence/`。
-
-回归覆盖金融域边界、主力组切换后的不变量、Google/Claude/OpenAI/Apple/流媒体等业务归属、共享根回落、Bybit 候选筛选、分组引用、DNS URL 的 `#proxy` 片段、快照哈希和两个入口一致性。静态测试与 Mac 的连接实测分别记录，iPhone 单独验收。具体数量和范围见 [V35 变更说明](CHANGELOG-v35.md)。
-
-请保留原配置副本。[V34 历史地址和回退步骤](CHANGELOG-v35.md)包括恢复后的更新注意事项。
+保留 `rules/v31/` 和来源锁。渲染器核对清单和 23 份保留快照的摘要，只接受已审查的固定数据提交。原 Global 快照仅存档和用于历史差分测试，不参与渲染或客户端加载。上游更新属于单独任务，需要重新审查固定版本、来源、排除项和回归结果。两模式的节点选择、主备 DNS 和旧 URL 行为都按 v35 校验。
 
 ## 主要依据与许可
 
